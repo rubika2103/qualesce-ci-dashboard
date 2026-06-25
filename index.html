@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualesce — Competitive Intelligence Dashboard 2026</title>
+<style>
+  :root {
+    --primary: #0f172a;
+    --secondary: #1e293b;
+    --accent: #6366f1;
+    --accent2: #06b6d4;
+    --accent3: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --card: #1e293b;
+    --card2: #162032;
+    --glow: rgba(99,102,241,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--primary);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background: var(--primary); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius:3px; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1a1040 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky; top:0; z-index:100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .header-inner {
+    max-width: 1600px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-mark {
+    width:38px; height:38px; border-radius:10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:16px; color:#fff;
+    box-shadow: 0 0 20px rgba(99,102,241,0.5);
+  }
+  .logo-text { font-size:1.1rem; font-weight:700; color:#fff; }
+  .logo-sub { font-size:0.7rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; }
+  .header-meta { display:flex; align-items:center; gap:1.5rem; }
+  .badge {
+    padding:4px 12px; border-radius:20px; font-size:0.72rem; font-weight:600;
+    letter-spacing:0.05em; text-transform:uppercase;
+  }
+  .badge-live { background:rgba(16,185,129,0.15); color:var(--success); border:1px solid rgba(16,185,129,0.3); }
+  .badge-date { background:rgba(99,102,241,0.15); color:var(--accent); border:1px solid rgba(99,102,241,0.3); }
+  .pulse-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(16,185,129,0.4); }
+    50% { opacity:0.8; box-shadow:0 0 0 6px rgba(16,185,129,0); }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1a1040 40%, #0a1628 100%);
+    padding: 3rem 2rem 2rem;
+    position:relative; overflow:hidden;
+    border-bottom:1px solid var(--border);
+  }
+  .hero::before {
+    content:'';
+    position:absolute; top:-50%; left:-10%;
+    width:600px; height:600px; border-radius:50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero::after {
+    content:'';
+    position:absolute; bottom:-30%; right:5%;
+    width:400px; height:400px; border-radius:50%;
+    background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-inner { max-width:1600px; margin:0 auto; position:relative; z-index:1; }
+  .hero-title {
+    font-size:2.5rem; font-weight:800; line-height:1.2;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-sub { color:var(--muted); margin-top:0.5rem; font-size:1rem; }
+  .hero-stats {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:1rem; margin-top:2rem;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border:1px solid var(--border);
+    border-radius:12px; padding:1.2rem;
+    transition:all 0.3s ease;
+    position:relative; overflow:hidden;
+  }
+  .stat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .stat-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 32px var(--glow); }
+  .stat-num { font-size:2rem; font-weight:800; color:#fff; }
+  .stat-label { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px; }
+  .stat-trend { font-size:0.75rem; margin-top:4px; }
+  .trend-up { color:var(--success); }
+  .trend-warn { color:var(--warning); }
+  .trend-down { color:var(--danger); }
+
+  /* ── LAYOUT ── */
+  .main { max-width:1600px; margin:0 auto; padding:2rem; }
+  .section { margin-bottom:3rem; }
+  .section-header {
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:1.5rem;
+  }
+  .section-icon {
+    width:36px; height:36px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow:0 0 16px rgba(99,102,241,0.3);
+    flex-shrink:0;
+  }
+  .section-title { font-size:1.25rem; font-weight:700; color:#fff; }
+  .section-desc { font-size:0.8rem; color:var(--muted); }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.5rem; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; }
+  @media(max-width:1200px) { .grid-4 { grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:900px) { .grid-3,.grid-2 { grid-template-columns:1fr; } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius:16px; padding:1.5rem;
+    transition:all 0.3s ease;
+  }
+  .card:hover { border-color:rgba(99,102,241,0.4); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+  .card-title { font-size:0.9rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1rem; }
+
+  /* ── SCORE BAR ── */
+  .score-row { display:flex; align-items:center; gap:12px; margin-bottom:0.75rem; }
+  .score-label { font-size:0.8rem; color:var(--muted); width:160px; flex-shrink:0; }
+  .score-bar-wrap { flex:1; background:rgba(255,255,255,0.05); border-radius:4px; height:8px; overflow:hidden; }
+  .score-bar { height:100%; border-radius:4px; transition:width 1s ease; }
+  .bar-high { background: linear-gradient(90deg,var(--success),var(--accent2)); }
+  .bar-mid { background: linear-gradient(90deg,var(--warning),#f97316); }
+  .bar-low { background: linear-gradient(90deg,var(--danger),#f97316); }
+  .score-val { font-size:0.8rem; font-weight:700; width:28px; text-align:right; }
+
+  /* ── COMPETITOR TABLE ── */
+  .table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  thead tr { background: rgba(99,102,241,0.1); }
+  thead th {
+    padding:0.9rem 1rem; text-align:left;
+    font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--muted); font-weight:600; white-space:nowrap;
+    border-bottom:1px solid var(--border);
+  }
+  tbody tr { border-bottom:1px solid rgba(255,255,255,0.04); transition:background 0.2s; }
+  tbody tr:hover { background:rgba(99,102,241,0.06); }
+  tbody tr:last-child { border-bottom:none; }
+  td { padding:0.85rem 1rem; vertical-align:middle; }
+  .company-name { font-weight:600; color:#fff; }
+  .company-type { font-size:0.72rem; color:var(--muted); }
+  .pill {
+    display:inline-block; padding:3px 10px; border-radius:20px;
+    font-size:0.7rem; font-weight:600; white-space:nowrap;
+  }
+  .pill-red { background:rgba(239,68,68,0.15); color:#f87171; }
+  .pill-orange { background:rgba(245,158,11,0.15); color:#fbbf24; }
+  .pill-green { background:rgba(16,185,129,0.15); color:#34d399; }
+  .pill-blue { background:rgba(99,102,241,0.15); color:#a5b4fc; }
+  .pill-cyan { background:rgba(6,182,212,0.15); color:#67e8f9; }
+  .pill-gray { background:rgba(148,163,184,0.15); color:#94a3b8; }
+  .score-chip {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:50%;
+    font-weight:800; font-size:0.85rem;
+  }
+  .chip-excellent { background:rgba(16,185,129,0.2); color:var(--success); border:2px solid rgba(16,185,129,0.3); }
+  .chip-good { background:rgba(6,182,212,0.2); color:var(--accent2); border:2px solid rgba(6,182,212,0.3); }
+  .chip-mid { background:rgba(245,158,11,0.2); color:var(--warning); border:2px solid rgba(245,158,11,0.3); }
+  .chip-low { background:rgba(239,68,68,0.2); color:var(--danger); border:2px solid rgba(239,68,68,0.3); }
+  .qualesce-row { background: rgba(99,102,241,0.08) !important; }
+  .qualesce-row td { border-left:none; }
+  .qualesce-row .company-name { color:var(--accent); }
+
+  /* ── SWOT ── */
+  .swot-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; border-radius:16px; overflow:hidden; border:1px solid var(--border); }
+  .swot-quad { padding:1.5rem; }
+  .swot-s { background: rgba(16,185,129,0.08); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .swot-w { background: rgba(239,68,68,0.08); border-bottom:1px solid var(--border); }
+  .swot-o { background: rgba(6,182,212,0.08); border-right:1px solid var(--border); }
+  .swot-t { background: rgba(245,158,11,0.08); }
+  .swot-label {
+    font-size:0.75rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.12em; margin-bottom:1rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .swot-s .swot-label { color:var(--success); }
+  .swot-w .swot-label { color:var(--danger); }
+  .swot-o .swot-label { color:var(--accent2); }
+  .swot-t .swot-label { color:var(--warning); }
+  .swot-item {
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:0.82rem; color:var(--text); margin-bottom:0.6rem; line-height:1.5;
+  }
+  .swot-dot { width:6px; height:6px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+  .dot-green { background:var(--success); }
+  .dot-red { background:var(--danger); }
+  .dot-cyan { background:var(--accent2); }
+  .dot-yellow { background:var(--warning); }
+
+  /* ── GAP ANALYSIS ── */
+  .gap-item {
+    display:flex; align-items:center; gap:1rem;
+    padding:0.85rem 1rem;
+    border-radius:10px; margin-bottom:0.6rem;
+    background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05);
+    transition:all 0.2s;
+  }
+  .gap-item:hover { background:rgba(99,102,241,0.06); border-color:rgba(99,102,241,0.2); }
+  .gap-icon { font-size:1.2rem; flex-shrink:0; }
+  .gap-label { flex:1; font-size:0.85rem; font-weight:500; }
+  .gap-desc { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .gap-priority { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; }
+  .p0 { color:var(--danger); }
+  .p1 { color:var(--warning); }
+  .p2 { color:var(--accent2); }
+
+  /* ── RECOMMENDATIONS ── */
+  .rec-card {
+    border-radius:14px; padding:1.4rem;
+    border:1px solid var(--border);
+    position:relative; overflow:hidden;
+    transition:all 0.3s;
+  }
+  .rec-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.3); }
+  .rec-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .rec-immediate { background:rgba(239,68,68,0.05); }
+  .rec-immediate::before { background:linear-gradient(90deg,var(--danger),#f97316); }
+  .rec-short { background:rgba(245,158,11,0.05); }
+  .rec-short::before { background:linear-gradient(90deg,var(--warning),var(--accent2)); }
+  .rec-medium { background:rgba(99,102,241,0.05); }
+  .rec-medium::before { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .rec-long { background:rgba(16,185,129,0.05); }
+  .rec-long::before { background:linear-gradient(90deg,var(--success),var(--accent2)); }
+  .rec-timeline {
+    font-size:0.7rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.1em; margin-bottom:0.6rem;
+  }
+  .rec-immediate .rec-timeline { color:var(--danger); }
+  .rec-short .rec-timeline { color:var(--warning); }
+  .rec-medium .rec-timeline { color:var(--accent); }
+  .rec-long .rec-timeline { color:var(--success); }
+  .rec-title { font-size:1rem; font-weight:700; color:#fff; margin-bottom:0.5rem; }
+  .rec-body { font-size:0.82rem; color:var(--muted); line-height:1.6; }
+  .rec-action {
+    margin-top:0.8rem; font-size:0.78rem; font-weight:600;
+    color:var(--accent2); display:flex; align-items:center; gap:6px;
+  }
+
+  /* ── TRENDS ── */
+  .trend-item {
+    display:flex; gap:1rem; padding:1rem;
+    border-radius:12px; border:1px solid var(--border);
+    margin-bottom:0.75rem; background:rgba(255,255,255,0.02);
+    transition:all 0.2s;
+  }
+  .trend-item:hover { border-color:var(--accent); background:rgba(99,102,241,0.05); }
+  .trend-num {
+    width:32px; height:32px; border-radius:8px; flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:0.85rem; color:#fff;
+  }
+  .trend-content { flex:1; }
+  .trend-title { font-size:0.9rem; font-weight:600; color:#fff; }
+  .trend-desc { font-size:0.78rem; color:var(--muted); margin-top:3px; line-height:1.5; }
+  .trend-impact {
+    font-size:0.7rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:0.08em; margin-top:6px;
+  }
+  .impact-high { color:var(--danger); }
+  .impact-med { color:var(--warning); }
+  .impact-opp { color:var(--success); }
+
+  /* ── TECH MATRIX ── */
+  .tech-grid {
+    display:grid; grid-template-columns:200px repeat(6,1fr);
+    gap:0; border-radius:12px; overflow:hidden;
+    border:1px solid var(--border); font-size:0.75rem;
+  }
+  .tech-header {
+    padding:0.7rem 0.6rem; font-weight:600;
+    color:var(--muted); text-transform:uppercase;
+    font-size:0.65rem; letter-spacing:0.08em;
+    background:rgba(99,102,241,0.1); border-bottom:1px solid var(--border);
+    text-align:center;
+  }
+  .tech-header:first-child { text-align:left; }
+  .tech-row-label {
+    padding:0.7rem 0.8rem; font-weight:600; color:var(--text);
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    border-right:1px solid var(--border);
+    background:rgba(255,255,255,0.02);
+  }
+  .tech-cell {
+    padding:0.7rem 0.4rem; text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    border-right:1px solid rgba(255,255,255,0.04);
+  }
+  .tc-yes { color:var(--success); font-size:1.1rem; }
+  .tc-no { color:rgba(148,163,184,0.3); font-size:1.1rem; }
+  .tc-unk { color:var(--warning); font-size:0.9rem; }
+  .tech-grid .qualesce-col { background:rgba(99,102,241,0.06); }
+
+  /* ── COMPETITOR PROFILE CARDS ── */
+  .comp-card {
+    border-radius:14px; padding:1.2rem;
+    border:1px solid var(--border); background:var(--card2);
+    transition:all 0.3s;
+  }
+  .comp-card:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 32px var(--glow); }
+  .comp-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:0.8rem; }
+  .comp-name { font-size:0.95rem; font-weight:700; color:#fff; }
+  .comp-type { font-size:0.7rem; color:var(--muted); margin-top:2px; }
+  .comp-score-circle {
+    width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:0.9rem; flex-shrink:0;
+    border:2px solid;
+  }
+  .mini-bars { margin-top:0.6rem; }
+  .mini-bar-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  .mini-bar-label { font-size:0.68rem; color:var(--muted); width:70px; flex-shrink:0; }
+  .mini-bar-track { flex:1; background:rgba(255,255,255,0.06); border-radius:3px; height:5px; overflow:hidden; }
+  .mini-bar-fill { height:100%; border-radius:3px; }
+  .threat-badge { margin-top:0.8rem; }
+
+  /* ── MARKET METRICS ── */
+  .metric-big {
+    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.1));
+    border:1px solid rgba(99,102,241,0.2);
+    border-radius:16px; padding:1.5rem; text-align:center;
+  }
+  .metric-number {
+    font-size:2.8rem; font-weight:900; color:#fff;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .metric-unit { font-size:1rem; color:var(--muted); margin-top:4px; }
+  .metric-cagr { font-size:0.85rem; color:var(--success); margin-top:8px; font-weight:600; }
+
+  /* ── TIMELINE ── */
+  .timeline { position:relative; padding-left:2rem; }
+  .timeline::before {
+    content:''; position:absolute; left:8px; top:0; bottom:0;
+    width:2px; background:linear-gradient(180deg,var(--accent),var(--accent2),transparent);
+  }
+  .tl-item { position:relative; margin-bottom:1.5rem; }
+  .tl-dot {
+    position:absolute; left:-2rem; top:4px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--primary); border:2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.6rem; color:var(--accent); font-weight:700;
+  }
+  .tl-quarter { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); margin-bottom:0.4rem; }
+  .tl-items { }
+  .tl-bullet {
+    font-size:0.82rem; color:var(--muted); padding:3px 0;
+    display:flex; align-items:flex-start; gap:6px;
+  }
+  .tl-bullet::before { content:'→'; color:var(--accent2); flex-shrink:0; }
+
+  /* ── TODO TRACKER ── */
+  .todo-header-bar {
+    background: linear-gradient(135deg,rgba(99,102,241,0.12),rgba(6,182,212,0.08));
+    border:1px solid rgba(99,102,241,0.25); border-radius:16px;
+    padding:1.5rem; margin-bottom:1.5rem;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+  }
+  .todo-progress-wrap { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+  .todo-progress-ring { position:relative; width:64px; height:64px; }
+  .todo-progress-ring svg { transform:rotate(-90deg); }
+  .todo-progress-ring .ring-bg { fill:none; stroke:rgba(255,255,255,0.08); stroke-width:5; }
+  .todo-progress-ring .ring-fill { fill:none; stroke:url(#ringGrad); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset 0.8s ease; }
+  .ring-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.85rem; font-weight:800; color:#fff; }
+  .todo-stats-row { display:flex; gap:1rem; flex-wrap:wrap; }
+  .todo-stat { text-align:center; }
+  .todo-stat-num { font-size:1.4rem; font-weight:800; }
+  .todo-stat-label { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+  .stat-total { color:#fff; }
+  .stat-done { color:var(--success); }
+  .stat-prog { color:var(--warning); }
+  .stat-ns { color:var(--muted); }
+  .email-btn-group { display:flex; gap:0.6rem; flex-wrap:wrap; }
+  .btn {
+    padding:9px 18px; border-radius:8px; font-size:0.8rem; font-weight:600;
+    cursor:pointer; border:none; display:flex; align-items:center; gap:6px;
+    text-decoration:none; transition:all 0.2s; white-space:nowrap;
+  }
+  .btn-primary { background:linear-gradient(135deg,var(--accent),#4f46e5); color:#fff; box-shadow:0 4px 12px rgba(99,102,241,0.4); }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(99,102,241,0.5); }
+  .btn-outline { background:transparent; color:var(--accent2); border:1px solid rgba(6,182,212,0.4); }
+  .btn-outline:hover { background:rgba(6,182,212,0.1); }
+  .btn-success { background:linear-gradient(135deg,var(--success),#059669); color:#fff; box-shadow:0 4px 12px rgba(16,185,129,0.35); }
+  .btn-success:hover { transform:translateY(-1px); }
+
+  .todo-table-wrap { border-radius:12px; overflow:hidden; border:1px solid var(--border); margin-bottom:1.5rem; }
+  .todo-phase-header {
+    padding:10px 16px; font-size:0.7rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.12em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .phase-immediate { background:rgba(239,68,68,0.12); color:#f87171; border-bottom:1px solid rgba(239,68,68,0.2); }
+  .phase-short { background:rgba(245,158,11,0.12); color:#fbbf24; border-bottom:1px solid rgba(245,158,11,0.2); }
+  .phase-medium { background:rgba(99,102,241,0.12); color:#a5b4fc; border-bottom:1px solid rgba(99,102,241,0.2); }
+  .phase-long { background:rgba(16,185,129,0.12); color:#34d399; border-bottom:1px solid rgba(16,185,129,0.2); }
+
+  .todo-row {
+    display:grid; grid-template-columns:40px 40px 1fr 80px 100px 140px 120px;
+    align-items:center; gap:0;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    transition:background 0.2s;
+  }
+  .todo-row:hover { background:rgba(99,102,241,0.06); }
+  .todo-row:last-child { border-bottom:none; }
+  .todo-cell { padding:12px 10px; font-size:0.82rem; }
+  .todo-check { display:flex; align-items:center; justify-content:center; }
+  .todo-check input[type=checkbox] {
+    width:16px; height:16px; cursor:pointer; accent-color:var(--accent);
+  }
+  .todo-id { color:var(--muted); font-weight:700; font-size:0.8rem; text-align:center; }
+  .todo-action-title { font-weight:600; color:#fff; line-height:1.3; }
+  .todo-action-desc { font-size:0.72rem; color:var(--muted); margin-top:2px; line-height:1.4; }
+  .todo-due { font-size:0.75rem; color:var(--muted); }
+  .todo-owner { font-size:0.75rem; color:var(--accent2); }
+  .status-select {
+    background:rgba(255,255,255,0.06); border:1px solid var(--border);
+    color:var(--text); border-radius:6px; padding:4px 8px;
+    font-size:0.72rem; cursor:pointer; width:100%;
+    outline:none; transition:border-color 0.2s;
+  }
+  .status-select:focus { border-color:var(--accent); }
+  .status-select option { background:var(--secondary); }
+
+  /* Toast notification */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:9999;
+    background:var(--secondary); border:1px solid var(--success);
+    color:var(--success); padding:12px 20px; border-radius:10px;
+    font-size:0.82rem; font-weight:600;
+    display:flex; align-items:center; gap:8px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.4);
+    transform:translateY(80px); opacity:0;
+    transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* Email preview modal */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000;
+    display:none; align-items:center; justify-content:center; padding:1rem;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-box {
+    background:var(--secondary); border:1px solid var(--border);
+    border-radius:16px; width:100%; max-width:700px; max-height:85vh;
+    overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,0.6);
+  }
+  .modal-head {
+    padding:1.2rem 1.5rem; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; background:var(--secondary); z-index:1;
+  }
+  .modal-title { font-size:1rem; font-weight:700; color:#fff; }
+  .modal-close { background:none; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; line-height:1; }
+  .modal-close:hover { color:#fff; }
+  .modal-body { padding:1.5rem; }
+  .email-preview-frame {
+    background:#fff; border-radius:8px; padding:24px;
+    font-family:'Segoe UI',sans-serif; font-size:13px; color:#1e293b;
+    line-height:1.6; overflow:auto;
+  }
+
+  @media(max-width:900px) {
+    .todo-row { grid-template-columns:36px 32px 1fr 80px 100px; }
+    .todo-row .todo-due, .todo-row .todo-owner { display:none; }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background:var(--secondary); border-top:1px solid var(--border);
+    padding:1.5rem 2rem; margin-top:3rem;
+    text-align:center; font-size:0.78rem; color:var(--muted);
+  }
+  footer a { color:var(--accent); text-decoration:none; }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { animation: fadeIn 0.6s ease forwards; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display:flex; gap:0.5rem; margin-bottom:2rem;
+    border-bottom:1px solid var(--border); padding-bottom:0;
+    overflow-x:auto;
+  }
+  .nav-tab {
+    padding:0.6rem 1.2rem; font-size:0.82rem; font-weight:600;
+    color:var(--muted); cursor:pointer; border-bottom:2px solid transparent;
+    white-space:nowrap; transition:all 0.2s;
+  }
+  .nav-tab:hover { color:#fff; }
+  .nav-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">Q</div>
+      <div>
+        <div class="logo-text">Qualesce CI Dashboard</div>
+        <div class="logo-sub">Competitive Intelligence · 2026</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="pulse-dot"></div>
+        <span style="font-size:0.75rem;color:var(--success);">Auto-Refresh Active</span>
+      </div>
+      <span class="badge badge-date">May 26, 2026</span>
+      <span class="badge badge-live">Daily · 8:00 AM IST</span>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-title">Competitive Intelligence Report</div>
+    <div class="hero-sub">Qualesce India Pvt Ltd &nbsp;·&nbsp; RPA · Intelligent Automation · Agentic AI · GenAI Services</div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-num">150K+</div>
+        <div class="stat-label">Processes Automated</div>
+        <div class="stat-trend trend-up">↑ Growing</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2,000+</div>
+        <div class="stat-label">Digital Workers</div>
+        <div class="stat-trend trend-up">↑ Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">100+</div>
+        <div class="stat-label">Global Clients</div>
+        <div class="stat-trend trend-up">↑ Multi-industry</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">~135</div>
+        <div class="stat-label">Employees</div>
+        <div class="stat-trend trend-warn">~ Bootstrapped</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">58</div>
+        <div class="stat-label">CI Score / 130</div>
+        <div class="stat-trend trend-down">↑ Improve to 90+</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">$1.73B</div>
+        <div class="stat-label">India Market by 2030</div>
+        <div class="stat-trend trend-up">↑ 23% CAGR</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('overview')">Overview</div>
+    <div class="nav-tab" onclick="switchTab('competitors')">Competitors</div>
+    <div class="nav-tab" onclick="switchTab('swot')">SWOT</div>
+    <div class="nav-tab" onclick="switchTab('gaps')">Gap Analysis</div>
+    <div class="nav-tab" onclick="switchTab('strategy')">Strategy</div>
+    <div class="nav-tab" onclick="switchTab('trends')">Market Trends</div>
+    <div class="nav-tab" onclick="switchTab('tech')">Tech Matrix</div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: OVERVIEW
+  ════════════════════════════════════ -->
+  <div id="tab-overview" class="tab-content active">
+
+    <!-- Company Profile -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🏢</div>
+        <div>
+          <div class="section-title">Qualesce India Pvt Ltd — Company Profile</div>
+          <div class="section-desc">Primary company under analysis</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Company Details</div>
+          <table style="width:100%;font-size:0.83rem;">
+            <tr><td style="color:var(--muted);padding:6px 0;width:150px;">Legal Name</td><td style="font-weight:500;">Qualesce India Pvt Ltd</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">US Entity</td><td style="font-weight:500;">Qualesce LLC (Frisco, Texas)</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">India Office</td><td style="font-weight:500;">Indiranagar, Bengaluru, Karnataka</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Founded</td><td style="font-weight:500;">2015 (US) / 2016 (India)</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">CEO</td><td style="font-weight:500;">K Jeevanaprasad</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Employees</td><td style="font-weight:500;">~135 (April 2026)</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Revenue (India)</td><td style="font-weight:500;">~₹11–12 Cr / $1.35M (FY2025)</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Funding</td><td><span class="pill pill-cyan">Bootstrapped</span></td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Operations</td><td style="font-weight:500;">USA · India · Costa Rica</td></tr>
+            <tr><td style="color:var(--muted);padding:6px 0;">Tagline</td><td style="font-style:italic;color:var(--accent);">"AI Automation Platform for Smarter Business"</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Qualesce CI Score Breakdown</div>
+          <div class="score-row"><span class="score-label">RPA Maturity</span><div class="score-bar-wrap"><div class="score-bar bar-high" style="width:60%"></div></div><span class="score-val" style="color:var(--success);">6</span></div>
+          <div class="score-row"><span class="score-label">AI Maturity</span><div class="score-bar-wrap"><div class="score-bar bar-mid" style="width:50%"></div></div><span class="score-val" style="color:var(--warning);">5</span></div>
+          <div class="score-row"><span class="score-label">Agentic AI Readiness</span><div class="score-bar-wrap"><div class="score-bar bar-mid" style="width:50%"></div></div><span class="score-val" style="color:var(--warning);">5</span></div>
+          <div class="score-row"><span class="score-label">Innovation</span><div class="score-bar-wrap"><div class="score-bar bar-mid" style="width:50%"></div></div><span class="score-val" style="color:var(--warning);">5</span></div>
+          <div class="score-row"><span class="score-label">Branding</span><div class="score-bar-wrap"><div class="score-bar bar-low" style="width:40%"></div></div><span class="score-val" style="color:var(--danger);">4</span></div>
+          <div class="score-row"><span class="score-label">Website Quality</span><div class="score-bar-wrap"><div class="score-bar bar-low" style="width:40%"></div></div><span class="score-val" style="color:var(--danger);">4</span></div>
+          <div class="score-row"><span class="score-label">SEO</span><div class="score-bar-wrap"><div class="score-bar bar-low" style="width:30%"></div></div><span class="score-val" style="color:var(--danger);">3</span></div>
+          <div class="score-row"><span class="score-label">Market Visibility</span><div class="score-bar-wrap"><div class="score-bar bar-low" style="width:30%"></div></div><span class="score-val" style="color:var(--danger);">3</span></div>
+          <div class="score-row"><span class="score-label">Enterprise Readiness</span><div class="score-bar-wrap"><div class="score-bar bar-mid" style="width:50%"></div></div><span class="score-val" style="color:var(--warning);">5</span></div>
+          <div class="score-row"><span class="score-label">Cloud Capability</span><div class="score-bar-wrap"><div class="score-bar bar-mid" style="width:50%"></div></div><span class="score-val" style="color:var(--warning);">5</span></div>
+          <div class="score-row"><span class="score-label">Tech Expertise</span><div class="score-bar-wrap"><div class="score-bar bar-high" style="width:60%"></div></div><span class="score-val" style="color:var(--success);">6</span></div>
+          <div class="score-row"><span class="score-label">Industry Specialization</span><div class="score-bar-wrap"><div class="score-bar bar-high" style="width:70%"></div></div><span class="score-val" style="color:var(--success);">7</span></div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:var(--muted);font-size:0.8rem;">Overall Score</span>
+            <span style="font-size:1.5rem;font-weight:900;color:var(--warning);">58 <span style="font-size:0.9rem;color:var(--muted);">/ 130</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Market Landscape -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div>
+          <div class="section-title">India Automation Market Landscape</div>
+          <div class="section-desc">Key metrics driving the opportunity</div>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="metric-big">
+          <div class="metric-number">$300M</div>
+          <div class="metric-unit">India RPA Market (2024)</div>
+          <div class="metric-cagr">↑ Growing at 23% CAGR</div>
+        </div>
+        <div class="metric-big">
+          <div class="metric-number">$1.73B</div>
+          <div class="metric-unit">India Automation Market (2030E)</div>
+          <div class="metric-cagr">↑ 5.8x Growth Ahead</div>
+        </div>
+        <div class="metric-big">
+          <div class="metric-number">90%+</div>
+          <div class="metric-unit">Indian Enterprises Planning AI Agent Deployment</div>
+          <div class="metric-cagr">↑ Next 12 Months</div>
+        </div>
+        <div class="metric-big">
+          <div class="metric-number">$17.5B</div>
+          <div class="metric-unit">Microsoft India Investment 2026–2029</div>
+          <div class="metric-cagr">↑ Creates Impl. Demand</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <div>
+          <div class="section-title">Qualesce Core Services</div>
+          <div class="section-desc">Current portfolio and technology stack</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="border-top:3px solid var(--accent);">
+          <div style="font-size:1.8rem;margin-bottom:0.5rem;">🎯</div>
+          <div style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:0.4rem;">ODEA</div>
+          <div style="font-size:0.78rem;color:var(--accent);font-weight:600;margin-bottom:0.6rem;">Outcome Driven Enterprise Automation</div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Fully managed, end-to-end automation service combining UiPath RPA + Agentic AI + iPaaS + Worksoft continuous test automation.</div>
+          <div style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:4px;">
+            <span class="pill pill-blue">UiPath RPA</span>
+            <span class="pill pill-cyan">Agentic AI</span>
+            <span class="pill pill-green">iPaaS</span>
+            <span class="pill pill-blue">Worksoft</span>
+          </div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--accent2);">
+          <div style="font-size:1.8rem;margin-bottom:0.5rem;">🤖</div>
+          <div style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:0.4rem;">RPA Implementation</div>
+          <div style="font-size:0.78rem;color:var(--accent2);font-weight:600;margin-bottom:0.6rem;">UiPath-Powered Automation</div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Bot development, deployment, managed operations, and 24/7 monitoring across enterprise workflows.</div>
+          <div style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:4px;">
+            <span class="pill pill-blue">UiPath</span>
+            <span class="pill pill-gray">Bot Dev</span>
+            <span class="pill pill-gray">Managed Ops</span>
+          </div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--success);">
+          <div style="font-size:1.8rem;margin-bottom:0.5rem;">🧪</div>
+          <div style="font-weight:700;font-size:1rem;color:#fff;margin-bottom:0.4rem;">Test Automation</div>
+          <div style="font-size:0.78rem;color:var(--success);font-weight:600;margin-bottom:0.6rem;">Worksoft + SAP Specialization</div>
+          <div style="font-size:0.8rem;color:var(--muted);line-height:1.6;">Continuous test automation for SAP and enterprise applications — a rare, high-value niche few India firms offer with RPA.</div>
+          <div style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:4px;">
+            <span class="pill pill-green">Worksoft</span>
+            <span class="pill pill-gray">SAP</span>
+            <span class="pill pill-gray">CI/CD</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:1rem;">
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:0.4rem;">🏭</div>
+          <div style="font-weight:700;font-size:0.9rem;color:#fff;margin-bottom:0.3rem;">Industries Served</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:0.5rem;">
+            <span class="pill pill-blue">BFSI</span><span class="pill pill-cyan">Manufacturing</span><span class="pill pill-green">Retail</span><span class="pill pill-orange">Logistics</span><span class="pill pill-blue">Energy & Utilities</span><span class="pill pill-gray">Professional Services</span>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:0.4rem;">🌍</div>
+          <div style="font-weight:700;font-size:0.9rem;color:#fff;margin-bottom:0.3rem;">Delivery Geographies</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:0.5rem;">
+            <span class="pill pill-blue">USA</span><span class="pill pill-green">India</span><span class="pill pill-cyan">Costa Rica</span><span class="pill pill-gray">LATAM (Expanding)</span>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:1.5rem;margin-bottom:0.4rem;">🔧</div>
+          <div style="font-weight:700;font-size:0.9rem;color:#fff;margin-bottom:0.3rem;">Technology Stack</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:0.5rem;">
+            <span class="pill pill-blue">UiPath</span><span class="pill pill-green">Worksoft</span><span class="pill pill-cyan">iPaaS</span><span class="pill pill-blue">Agentic AI</span><span class="pill pill-gray">AWS/Azure (inferred)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: COMPETITORS
+  ════════════════════════════════════ -->
+  <div id="tab-competitors" class="tab-content">
+
+    <!-- Ranking Table -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🏆</div>
+        <div>
+          <div class="section-title">Competitor Rankings & Scoring</div>
+          <div class="section-desc">Scores out of 130 across 13 dimensions · Qualesce highlighted</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Company</th>
+              <th>Type</th>
+              <th>AI</th>
+              <th>RPA</th>
+              <th>Agentic</th>
+              <th>Branding</th>
+              <th>SEO</th>
+              <th>Enterprise</th>
+              <th>Visibility</th>
+              <th>Total / 130</th>
+              <th>Threat Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="color:var(--muted);">1</td><td><div class="company-name">UiPath</div><div class="company-type">Global Platform Vendor</div></td><td><span class="pill pill-blue">Tier 1</span></td><td>9</td><td>10</td><td>9</td><td>9</td><td>9</td><td>9</td><td>10</td><td><div class="score-chip chip-excellent">108</div></td><td><span class="pill pill-cyan">Partner</span></td></tr>
+            <tr><td style="color:var(--muted);">1</td><td><div class="company-name">Infosys / Topaz</div><div class="company-type">Global IT Services</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>9</td><td>8</td><td>9</td><td>9</td><td>9</td><td>10</td><td>9</td><td><div class="score-chip chip-excellent">108</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">3</td><td><div class="company-name">Microsoft Power Automate</div><div class="company-type">Global Platform Vendor</div></td><td><span class="pill pill-blue">Tier 1</span></td><td>8</td><td>7</td><td>8</td><td>10</td><td>10</td><td>9</td><td>10</td><td><div class="score-chip chip-excellent">105</div></td><td><span class="pill pill-red">High</span></td></tr>
+            <tr><td style="color:var(--muted);">4</td><td><div class="company-name">Automation Anywhere</div><div class="company-type">Global Platform Vendor</div></td><td><span class="pill pill-blue">Tier 1</span></td><td>9</td><td>9</td><td>9</td><td>8</td><td>8</td><td>9</td><td>9</td><td><div class="score-chip chip-excellent">102</div></td><td><span class="pill pill-red">High</span></td></tr>
+            <tr><td style="color:var(--muted);">5</td><td><div class="company-name">TCS</div><div class="company-type">Global IT Services Giant</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>8</td><td>8</td><td>8</td><td>9</td><td>9</td><td>10</td><td>10</td><td><div class="score-chip chip-excellent">101</div></td><td><span class="pill pill-green">Low</span></td></tr>
+            <tr><td style="color:var(--muted);">6</td><td><div class="company-name">Genpact</div><div class="company-type">Global BPO + AI Services</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>8</td><td>7</td><td>8</td><td>8</td><td>8</td><td>9</td><td>8</td><td><div class="score-chip chip-good">96</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">7</td><td><div class="company-name">Wipro</div><div class="company-type">Global IT Services Giant</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>7</td><td>7</td><td>7</td><td>8</td><td>8</td><td>9</td><td>8</td><td><div class="score-chip chip-good">93</div></td><td><span class="pill pill-green">Low</span></td></tr>
+            <tr><td style="color:var(--muted);">8</td><td><div class="company-name">Cognizant</div><div class="company-type">Global IT Services Giant</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>7</td><td>7</td><td>7</td><td>8</td><td>8</td><td>9</td><td>8</td><td><div class="score-chip chip-good">92</div></td><td><span class="pill pill-green">Low</span></td></tr>
+            <tr><td style="color:var(--muted);">9</td><td><div class="company-name">Tech Mahindra</div><div class="company-type">Large Indian IT Services</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>7</td><td>8</td><td>7</td><td>7</td><td>7</td><td>8</td><td>7</td><td><div class="score-chip chip-good">88</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">10</td><td><div class="company-name">Leena AI</div><div class="company-type">Funded Startup · HR Agents</div></td><td><span class="pill pill-cyan">Startup</span></td><td>7</td><td>4</td><td>8</td><td>7</td><td>7</td><td>7</td><td>7</td><td><div class="score-chip chip-mid">83</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">11</td><td><div class="company-name">Mphasis</div><div class="company-type">Mid-Large Indian IT</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>7</td><td>6</td><td>7</td><td>7</td><td>6</td><td>7</td><td>6</td><td><div class="score-chip chip-mid">82</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">12</td><td><div class="company-name">SuperAGI</div><div class="company-type">Funded Startup · Agentic AI</div></td><td><span class="pill pill-cyan">Startup</span></td><td>8</td><td>3</td><td>9</td><td>7</td><td>7</td><td>5</td><td>7</td><td><div class="score-chip chip-mid">81</div></td><td><span class="pill pill-red">High</span></td></tr>
+            <tr><td style="color:var(--muted);">13</td><td><div class="company-name">Coforge</div><div class="company-type">Mid-Size Indian IT</div></td><td><span class="pill pill-blue">Tier 2</span></td><td>6</td><td>6</td><td>6</td><td>6</td><td>6</td><td>7</td><td>6</td><td><div class="score-chip chip-mid">77</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr><td style="color:var(--muted);">14</td><td><div class="company-name">AutomationEdge</div><div class="company-type">India Platform + Services</div></td><td><span class="pill pill-green">Tier 3</span></td><td>7</td><td>7</td><td>6</td><td>6</td><td>6</td><td>6</td><td>6</td><td><div class="score-chip chip-mid">76</div></td><td><span class="pill pill-red">High</span></td></tr>
+            <tr><td style="color:var(--muted);">15</td><td><div class="company-name">Datamatics TruBot</div><div class="company-type">India Platform + Services</div></td><td><span class="pill pill-green">Tier 3</span></td><td>6</td><td>7</td><td>5</td><td>6</td><td>6</td><td>7</td><td>6</td><td><div class="score-chip chip-mid">73</div></td><td><span class="pill pill-orange">Medium</span></td></tr>
+            <tr class="qualesce-row"><td style="color:var(--accent);font-weight:700;">16</td><td><div class="company-name">★ QUALESCE</div><div class="company-type">Target Company · ODEA Platform</div></td><td><span class="pill pill-blue">Tier 4</span></td><td>5</td><td>6</td><td>5</td><td>4</td><td>3</td><td>5</td><td>3</td><td><div class="score-chip chip-low">58</div></td><td><span class="pill pill-gray">N/A</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Competitor Cards -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🔍</div>
+        <div>
+          <div class="section-title">Key Competitor Profiles</div>
+          <div class="section-desc">Direct and indirect threat analysis</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">AutomationEdge</div><div class="comp-type">India Platform · Hyperautomation</div></div>
+            <div class="comp-score-circle" style="color:var(--warning);border-color:var(--warning);">76</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Hyperautomation: RPA + AI + ML + cloud-native. Strong IDP. Focused on BPOs and IT service companies. Cost-efficient.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">AI Maturity</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">RPA</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent2)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">IDP</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:80%;background:var(--success)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-red">Direct Competitor — High Threat</span></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">Tech Mahindra</div><div class="comp-type">Large Indian IT · UNO RPA</div></div>
+            <div class="comp-score-circle" style="color:var(--accent2);border-color:var(--accent2);">88</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Self-healing RPA (UNO), GenAI Studio with 50+ capabilities. Delivered $300M savings, redeployed 5,000+ FTEs.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">AI Maturity</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">GenAI</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:80%;background:var(--success)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">Brand</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent2)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-orange">Overlap in Mid-Market</span></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">SuperAGI</div><div class="comp-type">Funded Startup · Agentic Platform</div></div>
+            <div class="comp-score-circle" style="color:var(--warning);border-color:var(--warning);">81</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Open-source Large Action Models (LAM). Full agentic AI platform for marketing, sales, customer support. Rapidly growing mindshare.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">AI Maturity</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:80%;background:var(--accent)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">Agentic</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:90%;background:var(--success)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">RPA</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:30%;background:var(--danger)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-red">Mindshare Threat</span></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">Genpact</div><div class="comp-type">Global BPO + Agentic AI</div></div>
+            <div class="comp-score-circle" style="color:var(--accent2);border-color:var(--accent2);">96</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">"Service-as-Agentic-Solutions." AP Suite, Agentic Operations. Combines deep BPO domain + AI overlay for high ROI.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">Agentic AI</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:80%;background:var(--accent)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">Domain Depth</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:90%;background:var(--success)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">F&A Automation</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:95%;background:var(--accent2)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-orange">Finance Vertical Overlap</span></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">Leena AI</div><div class="comp-type">Funded Startup · HR Agents · $450M+</div></div>
+            <div class="comp-score-circle" style="color:var(--warning);border-color:var(--warning);">83</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">Autonomous HR agents. End-to-end HR workflow automation. 30% valuation jump on AI agent pivot. Rapidly scaling.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">HR Automation</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:90%;background:var(--success)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">AI Agents</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:80%;background:var(--accent)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">Enterprise</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent2)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-orange">HR Vertical Competition</span></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-header">
+            <div><div class="comp-name">Datamatics TruBot</div><div class="comp-type">India Platform · IDP + Cognitive RPA</div></div>
+            <div class="comp-score-circle" style="color:var(--warning);border-color:var(--warning);">73</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);line-height:1.5;">600+ pre-built components. Cognitive RPA + GenAI + IDP. Strong in document-heavy industries. Visual workflow designer.</div>
+          <div class="mini-bars">
+            <div class="mini-bar-row"><span class="mini-bar-label">IDP/OCR</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:85%;background:var(--success)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">RPA Maturity</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:70%;background:var(--accent2)"></div></div></div>
+            <div class="mini-bar-row"><span class="mini-bar-label">Components Lib</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:90%;background:var(--accent)"></div></div></div>
+          </div>
+          <div class="threat-badge"><span class="pill pill-orange">Direct India Competitor</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: SWOT
+  ════════════════════════════════════ -->
+  <div id="tab-swot" class="tab-content">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🔲</div>
+        <div>
+          <div class="section-title">SWOT Analysis — Qualesce India Pvt Ltd</div>
+          <div class="section-desc">Internal and external strategic assessment</div>
+        </div>
+      </div>
+      <div class="swot-grid">
+        <div class="swot-quad swot-s">
+          <div class="swot-label"><span>💪</span> Strengths</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>ODEA — uniquely bundled managed automation (UiPath + Agentic AI + iPaaS + Worksoft in one managed service)</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>150K+ processes, 2K+ digital workers, 100+ clients — strong delivery track record</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>Worksoft specialization — rare SAP/enterprise test automation niche</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>Multi-geography delivery: US + India + Costa Rica (cost arbitrage + near-shore)</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>Bootstrapped agility — client-first, faster decisions, no investor pressure</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>7+ industry verticals served — diversified revenue base</div>
+          <div class="swot-item"><div class="swot-dot dot-green"></div>Agentic AI already embedded in ODEA — ahead of many similar-size peers</div>
+        </div>
+        <div class="swot-quad swot-w">
+          <div class="swot-label"><span>⚠️</span> Weaknesses</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>No published case studies — biggest enterprise sales credibility gap</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>Minimal brand visibility — Tracxn score 22/100, no organic search presence</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>~135 employees — limits parallel delivery and R&D investment capacity</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>No GenAI/LLM stack disclosure — appears as "old RPA" not "AI company"</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>No Process Mining capability — missing the automation discovery layer</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>No IDP/OCR offering — missing document intelligence for finance/logistics</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>Thin LinkedIn and content marketing presence</div>
+          <div class="swot-item"><div class="swot-dot dot-red"></div>100% UiPath dependency — risk if partner economics change</div>
+        </div>
+        <div class="swot-quad swot-o">
+          <div class="swot-label"><span>🚀</span> Opportunities</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>90%+ of Indian enterprises plan AI agent deployment in 12 months — massive demand wave</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>1,700+ GCCs in India — underserved, local, high-budget automation buyers</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>Microsoft $17.5B India investment creates Power Automate implementation demand</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>Process Mining as ODEA entry point → paid discovery → full engagement</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>IDP/OCR for finance, logistics, manufacturing clients</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>On-prem AI for regulated industries (banking, pharma, govt) — UiPath now enables this</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>Content marketing first-mover — no India automation thought leader dominates yet</div>
+          <div class="swot-item"><div class="swot-dot dot-cyan"></div>CoE-as-a-Service retainer model for mid-market</div>
+        </div>
+        <div class="swot-quad swot-t">
+          <div class="swot-label"><span>⚡</span> Threats</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>Microsoft + TCS/Infosys/Wipro/Cognizant forming near-impenetrable enterprise coalition</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>Funded startups (SuperAGI, Leena AI) capturing agentic AI mindshare with heavy GTM spend</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>Open-source frameworks (LangChain, CrewAI, AutoGen) commoditizing agent development</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>Power Automate becoming default in M365-heavy enterprises</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>UiPath direct sales bypassing implementation partners</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>AI/automation talent war — engineers hard to retain at bootstrapped salaries</div>
+          <div class="swot-item"><div class="swot-dot dot-yellow"></div>Client consolidation to fewer, larger vendors</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: GAP ANALYSIS
+  ════════════════════════════════════ -->
+  <div id="tab-gaps" class="tab-content">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🕳️</div>
+        <div>
+          <div class="section-title">Critical Gap Analysis</div>
+          <div class="section-desc">Capabilities, marketing, and technology gaps vs. competitors</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Capability Gaps</div>
+          <div class="gap-item">
+            <div class="gap-icon">📋</div>
+            <div class="gap-label">No published case studies<div class="gap-desc">Biggest enterprise sales conversion blocker. All competitors have 10–100+ visible.</div></div>
+            <div class="gap-priority p0">P0 CRITICAL</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🔬</div>
+            <div class="gap-label">No Process Mining<div class="gap-desc">Missing the automation discovery layer — competitors use it as an upsell gateway.</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">📄</div>
+            <div class="gap-label">No IDP / OCR Offering<div class="gap-desc">Intelligent Document Processing missing for finance/logistics/manufacturing clients.</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🤖</div>
+            <div class="gap-label">No disclosed GenAI / LLM stack<div class="gap-desc">No mention of OpenAI, Claude, or Gemini usage — perceived as "old RPA."</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">⚡</div>
+            <div class="gap-label">No Automation Anywhere capability<div class="gap-desc">Locked to UiPath-only clients; missing 30% of India enterprise RPA market.</div></div>
+            <div class="gap-priority p2">P2 MEDIUM</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">💡</div>
+            <div class="gap-label">No Power Automate capability<div class="gap-desc">Missing entire Microsoft M365 ecosystem — largest enterprise software estate in India.</div></div>
+            <div class="gap-priority p2">P2 MEDIUM</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🏭</div>
+            <div class="gap-label">No CoE-as-a-Service offering<div class="gap-desc">Missing ongoing strategic retainer engagement model for sustained client revenue.</div></div>
+            <div class="gap-priority p2">P2 MEDIUM</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Marketing & Visibility Gaps</div>
+          <div class="gap-item">
+            <div class="gap-icon">🔍</div>
+            <div class="gap-label">Near-zero SEO presence<div class="gap-desc">Virtually invisible for "RPA consulting India", "agentic AI India", "UiPath partner Bangalore."</div></div>
+            <div class="gap-priority p0">P0 CRITICAL</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">✍️</div>
+            <div class="gap-label">No thought leadership content<div class="gap-desc">UiPath has 500+ articles; even AutomationEdge publishes 50+. Qualesce blog is sparse.</div></div>
+            <div class="gap-priority p0">P0 CRITICAL</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">💼</div>
+            <div class="gap-label">Inactive LinkedIn presence<div class="gap-desc">Competitors post 5x/week. Qualesce has minimal engagement. B2B pipeline left on table.</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🎥</div>
+            <div class="gap-label">No video / demo content<div class="gap-desc">No product demos, explainers, or customer story videos. Standard for all competitors.</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🏅</div>
+            <div class="gap-label">Not in analyst reports or award lists<div class="gap-desc">Not on Clutch, G2, Gartner Peer Insights, or any "Top RPA India" lists.</div></div>
+            <div class="gap-priority p1">P1 HIGH</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">📊</div>
+            <div class="gap-label">No interactive ROI tools<div class="gap-desc">ROI calculators drive lead generation and SEO — used by UiPath, AA, and mid-tier firms.</div></div>
+            <div class="gap-priority p2">P2 MEDIUM</div>
+          </div>
+          <div class="gap-item">
+            <div class="gap-icon">🤝</div>
+            <div class="gap-label">No MCP integration messaging<div class="gap-desc">Power Automate already launched MCP server. First-mover opportunity for Qualesce.</div></div>
+            <div class="gap-priority p2">P2 MEDIUM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: STRATEGY
+  ════════════════════════════════════ -->
+  <div id="tab-strategy" class="tab-content">
+
+    <!-- TO-DO TRACKER -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">✅</div>
+        <div>
+          <div class="section-title">Strategy To-Do Tracker</div>
+          <div class="section-desc">12 action items · Track progress · Send via email to sivin.ms@qualesce.com</div>
+        </div>
+      </div>
+
+      <!-- Header Bar: Progress + Buttons -->
+      <div class="todo-header-bar">
+        <div class="todo-progress-wrap">
+          <div class="todo-progress-ring">
+            <svg width="64" height="64" viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#6366f1"/>
+                  <stop offset="100%" style="stop-color:#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="32" cy="32" r="28"/>
+              <circle class="ring-fill" id="progressRing" cx="32" cy="32" r="28"
+                stroke-dasharray="175.9" stroke-dashoffset="175.9"/>
+            </svg>
+            <div class="ring-label" id="ringPct">0%</div>
+          </div>
+          <div class="todo-stats-row">
+            <div class="todo-stat"><div class="todo-stat-num stat-total" id="statTotal">12</div><div class="todo-stat-label">Total</div></div>
+            <div class="todo-stat"><div class="todo-stat-num stat-done" id="statDone">0</div><div class="todo-stat-label">Done</div></div>
+            <div class="todo-stat"><div class="todo-stat-num stat-prog" id="statProg">0</div><div class="todo-stat-label">In Progress</div></div>
+            <div class="todo-stat"><div class="todo-stat-num stat-ns" id="statNS">12</div><div class="todo-stat-label">Not Started</div></div>
+          </div>
+        </div>
+        <div class="email-btn-group">
+          <button class="btn btn-primary" onclick="previewEmail()">👁️ Preview Email</button>
+          <button class="btn btn-success" onclick="sendEmail()">📧 Send to Outlook</button>
+          <button class="btn btn-outline" onclick="copyTodoText()">📋 Copy List</button>
+        </div>
+      </div>
+
+      <!-- To-Do Table -->
+      <div class="todo-table-wrap">
+
+        <!-- IMMEDIATE -->
+        <div class="todo-phase-header phase-immediate">⚡ IMMEDIATE — 0 to 90 Days &nbsp;<span style="opacity:0.6;font-weight:400;">|&nbsp; Due by Aug 2026</span></div>
+        <div class="todo-row" id="row-A">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'A')"></div>
+          <div class="todo-cell todo-id">A</div>
+          <div class="todo-cell"><div class="todo-action-title">Publish 5 Case Studies</div><div class="todo-action-desc">Anonymize 5 client wins · Challenge → Solution → ROI format · Put on website</div></div>
+          <div class="todo-cell"><span class="pill pill-red" style="font-size:0.68rem;">P0</span></div>
+          <div class="todo-cell todo-due">Jun 15, 2026</div>
+          <div class="todo-cell todo-owner">Marketing</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'A')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-B">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'B')"></div>
+          <div class="todo-cell todo-id">B</div>
+          <div class="todo-cell"><div class="todo-action-title">Claim the Agentic AI Story</div><div class="todo-action-desc">Update all pages with LLM stack · OpenAI/Claude/Gemini · Rewrite homepage hero</div></div>
+          <div class="todo-cell"><span class="pill pill-red" style="font-size:0.68rem;">P0</span></div>
+          <div class="todo-cell todo-due">Jun 15, 2026</div>
+          <div class="todo-cell todo-owner">Product + Web</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'B')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-C">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'C')"></div>
+          <div class="todo-cell todo-id">C</div>
+          <div class="todo-cell"><div class="todo-action-title">SEO + Blog Foundation</div><div class="todo-action-desc">2 articles/week · Technical SEO fixes · Target: RPA consulting India, agentic AI India</div></div>
+          <div class="todo-cell"><span class="pill pill-red" style="font-size:0.68rem;">P0</span></div>
+          <div class="todo-cell todo-due">Jul 1, 2026</div>
+          <div class="todo-cell todo-owner">Marketing</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'C')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-D">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'D')"></div>
+          <div class="todo-cell todo-id">D</div>
+          <div class="todo-cell"><div class="todo-action-title">LinkedIn Activation</div><div class="todo-action-desc">5 posts/week · CEO daily · Register on Clutch, G2, Gartner Peer Insights</div></div>
+          <div class="todo-cell"><span class="pill pill-red" style="font-size:0.68rem;">P0</span></div>
+          <div class="todo-cell todo-due">Jun 15, 2026</div>
+          <div class="todo-cell todo-owner">CEO + Marketing</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'D')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+
+        <!-- SHORT-TERM -->
+        <div class="todo-phase-header phase-short">📅 SHORT-TERM — 90 Days to 6 Months &nbsp;<span style="opacity:0.6;font-weight:400;">|&nbsp; Due by Nov 2026</span></div>
+        <div class="todo-row" id="row-E">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'E')"></div>
+          <div class="todo-cell todo-id">E</div>
+          <div class="todo-cell"><div class="todo-action-title">Add Process Mining to ODEA</div><div class="todo-action-desc">Partner with Celonis or UiPath Process Mining · Paid discovery entry ₹5–15L</div></div>
+          <div class="todo-cell"><span class="pill pill-orange" style="font-size:0.68rem;">P1</span></div>
+          <div class="todo-cell todo-due">Sep 1, 2026</div>
+          <div class="todo-cell todo-owner">Product + Biz Dev</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'E')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-F">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'F')"></div>
+          <div class="todo-cell todo-id">F</div>
+          <div class="todo-cell"><div class="todo-action-title">Add IDP / OCR Module</div><div class="todo-action-desc">AWS Textract or Azure Form Recognizer · Target BFSI KYC, Logistics docs, Manufacturing</div></div>
+          <div class="todo-cell"><span class="pill pill-orange" style="font-size:0.68rem;">P1</span></div>
+          <div class="todo-cell todo-due">Sep 1, 2026</div>
+          <div class="todo-cell todo-owner">Engineering</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'F')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-G">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'G')"></div>
+          <div class="todo-cell todo-id">G</div>
+          <div class="todo-cell"><div class="todo-action-title">GCC Sales Motion</div><div class="todo-action-desc">LinkedIn outreach to 1,700+ GCC automation heads in Bangalore · Build GCC pitch deck</div></div>
+          <div class="todo-cell"><span class="pill pill-orange" style="font-size:0.68rem;">P1</span></div>
+          <div class="todo-cell todo-due">Sep 15, 2026</div>
+          <div class="todo-cell todo-owner">Sales</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'G')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-H">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'H')"></div>
+          <div class="todo-cell todo-id">H</div>
+          <div class="todo-cell"><div class="todo-action-title">Build 10 Automation Accelerators</div><div class="todo-action-desc">Pre-built templates per industry · Invoice Bot, HR Onboarding, PO Matching · Lead gen</div></div>
+          <div class="todo-cell"><span class="pill pill-orange" style="font-size:0.68rem;">P1</span></div>
+          <div class="todo-cell todo-due">Oct 1, 2026</div>
+          <div class="todo-cell todo-owner">Engineering</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'H')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+
+        <!-- MEDIUM-TERM -->
+        <div class="todo-phase-header phase-medium">📆 MEDIUM-TERM — 6 to 12 Months &nbsp;<span style="opacity:0.6;font-weight:400;">|&nbsp; Due by May 2027</span></div>
+        <div class="todo-row" id="row-I">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'I')"></div>
+          <div class="todo-cell todo-id">I</div>
+          <div class="todo-cell"><div class="todo-action-title">Launch GenAI + RPA Hybrid Service</div><div class="todo-action-desc">Combine UiPath bots with GPT-4o/Claude/Gemini for cognitive automation</div></div>
+          <div class="todo-cell"><span class="pill pill-blue" style="font-size:0.68rem;">P2</span></div>
+          <div class="todo-cell todo-due">Dec 1, 2026</div>
+          <div class="todo-cell todo-owner">Product + Eng</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'I')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-J">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'J')"></div>
+          <div class="todo-cell todo-id">J</div>
+          <div class="todo-cell"><div class="todo-action-title">CoE-as-a-Service Retainer Model</div><div class="todo-action-desc">Run client Automation CoE on retainer · Higher ACV · Sticky mid-market relationships</div></div>
+          <div class="todo-cell"><span class="pill pill-blue" style="font-size:0.68rem;">P2</span></div>
+          <div class="todo-cell todo-due">Dec 31, 2026</div>
+          <div class="todo-cell todo-owner">Sales + Delivery</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'J')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+
+        <!-- LONG-TERM -->
+        <div class="todo-phase-header phase-long">🗓️ LONG-TERM — 12 to 24 Months &nbsp;<span style="opacity:0.6;font-weight:400;">|&nbsp; Due by May 2028</span></div>
+        <div class="todo-row" id="row-K">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'K')"></div>
+          <div class="todo-cell todo-id">K</div>
+          <div class="todo-cell"><div class="todo-action-title">Seek Strategic Funding or Partnership</div><div class="todo-action-desc">₹5–15 Cr seed or strategic IT firm partnership · Fund accelerators + AI engineers + marketing</div></div>
+          <div class="todo-cell"><span class="pill pill-green" style="font-size:0.68rem;">P3</span></div>
+          <div class="todo-cell todo-due">Jun 30, 2027</div>
+          <div class="todo-cell todo-owner">CEO + Finance</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'K')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+        <div class="todo-row" id="row-L">
+          <div class="todo-cell todo-check"><input type="checkbox" onchange="onCheck(this,'L')"></div>
+          <div class="todo-cell todo-id">L</div>
+          <div class="todo-cell"><div class="todo-action-title">QAIP — Automation Intelligence Platform</div><div class="todo-action-desc">SaaS dashboard on ODEA · Real-time ROI + bot performance + AI agent metrics</div></div>
+          <div class="todo-cell"><span class="pill pill-green" style="font-size:0.68rem;">P3</span></div>
+          <div class="todo-cell todo-due">Jun 30, 2027</div>
+          <div class="todo-cell todo-owner">Engineering</div>
+          <div class="todo-cell"><select class="status-select" onchange="onStatus(this,'L')"><option value="ns">☐ Not Started</option><option value="ip">⏳ In Progress</option><option value="done">✅ Done</option><option value="blocked">🚫 Blocked</option></select></div>
+        </div>
+
+      </div><!-- /todo-table-wrap -->
+    </div>
+
+    <!-- EMAIL PREVIEW MODAL -->
+    <div class="modal-overlay" id="emailModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div class="modal-title">📧 Email Preview — Strategy To-Do List</div>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="btn btn-success" onclick="sendEmail()" style="padding:6px 14px;font-size:0.75rem;">Open in Outlook</button>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;">
+            <strong style="color:var(--text);">To:</strong> sivin.ms@qualesce.com &nbsp;|&nbsp;
+            <strong style="color:var(--text);">Subject:</strong> [Qualesce CI] Strategy To-Do List · <span id="modalDate"></span>
+          </div>
+          <div class="email-preview-frame" id="emailPreviewBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">✅ <span id="toastMsg">Done</span></div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🎯</div>
+        <div>
+          <div class="section-title">Strategic Recommendations — Detail</div>
+          <div class="section-desc">Prioritized growth roadmap for Qualesce India Pvt Ltd</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="rec-card rec-immediate">
+          <div class="rec-timeline">⚡ Immediate — 0 to 90 Days</div>
+          <div class="rec-title">A. Publish 5 Case Studies</div>
+          <div class="rec-body">Anonymize 5 client wins across different industries. Format: Challenge → Solution → ROI. This single action has the highest enterprise sales conversion impact. Every competitor you lose to has case studies; you don't.</div>
+          <div class="rec-action">→ Template: "Client (Industry): Automated [X] processes → saved [Y] FTE hrs → [Z]% accuracy"</div>
+        </div>
+        <div class="rec-card rec-immediate">
+          <div class="rec-timeline">⚡ Immediate — 0 to 90 Days</div>
+          <div class="rec-title">B. Claim the Agentic AI Story</div>
+          <div class="rec-body">Update all service pages with explicit LLM references (OpenAI GPT-4o? Claude? Gemini?), frameworks used (LangChain? AutoGen? UiPath Agents?). Reframe ODEA as "Agentic AI + RPA = Fully Autonomous Enterprise Operations." Without this, you're invisible in every AI search.</div>
+          <div class="rec-action">→ Action: Rewrite homepage hero + ODEA page + LinkedIn banner</div>
+        </div>
+        <div class="rec-card rec-immediate">
+          <div class="rec-timeline">⚡ Immediate — 0 to 90 Days</div>
+          <div class="rec-title">C. SEO + Blog Foundation</div>
+          <div class="rec-body">Target: "RPA consulting India", "agentic AI services India", "UiPath partner Bangalore", "managed automation India." Publish 2 high-quality articles per week. Quick wins: technical SEO fixes, meta tags, structured data, sitemap submission.</div>
+          <div class="rec-action">→ Priority keywords: UiPath partner India, agentic AI consulting India</div>
+        </div>
+        <div class="rec-card rec-immediate">
+          <div class="rec-timeline">⚡ Immediate — 0 to 90 Days</div>
+          <div class="rec-title">D. LinkedIn Activation</div>
+          <div class="rec-body">Company page: 5 posts/week. CEO personal brand (K Jeevanaprasad): 1 post/day. Content mix: 40% industry insights, 30% company wins, 20% educational, 10% product. Target: 500 → 5,000 followers in 12 months. B2B pipeline starts here.</div>
+          <div class="rec-action">→ Register on Clutch, G2, Gartner Peer Insights this week</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="rec-card rec-short">
+          <div class="rec-timeline">📅 Short-Term — 90 Days to 6 Months</div>
+          <div class="rec-title">E. Add Process Mining to ODEA</div>
+          <div class="rec-body">Partner with Celonis or use UiPath Process Mining. Repackage as "Discover → Automate → Optimize." Process mining assessments (₹5–15 lakh) become paid discovery that converts to full ODEA engagements. Creates a lower-risk entry point for new clients.</div>
+          <div class="rec-action">→ Evaluate: Celonis, UiPath Process Mining, Microsoft Process Advisor</div>
+        </div>
+        <div class="rec-card rec-short">
+          <div class="rec-timeline">📅 Short-Term — 90 Days to 6 Months</div>
+          <div class="rec-title">F. Add IDP / OCR Module</div>
+          <div class="rec-body">Add intelligent document processing to ODEA using AWS Textract, Azure Form Recognizer, or ABBYY. Target: invoice processing (BFSI), KYC documents, shipping docs (logistics), QC forms (manufacturing). High-ROI, high-demand capability.</div>
+          <div class="rec-action">→ Quick start: AWS Textract or Azure Form Recognizer (cloud-native, fast to deploy)</div>
+        </div>
+        <div class="rec-card rec-short">
+          <div class="rec-timeline">📅 Short-Term — 90 Days to 6 Months</div>
+          <div class="rec-title">G. GCC Sales Motion</div>
+          <div class="rec-body">India's 1,700+ Global Capability Centers are automation buyers with budgets, multi-year contracts, and global visibility. Build a GCC-specific pitch: "UiPath certified + Worksoft SAP + Agentic AI + 100+ deployments + Bangalore HQ." LinkedIn outreach to GCC automation heads.</div>
+          <div class="rec-action">→ Target: Head of Automation / Digital Transformation at GCCs in Bangalore</div>
+        </div>
+        <div class="rec-card rec-short">
+          <div class="rec-timeline">📅 Short-Term — 90 Days to 6 Months</div>
+          <div class="rec-title">H. Build 10 Automation Accelerators</div>
+          <div class="rec-body">Pre-built automation templates for top use cases per industry. Reduces implementation time → better margins → differentiates from generic consultancies. Publish 3–5 free on website for lead generation. Each accelerator is a sales tool.</div>
+          <div class="rec-action">→ Example: Invoice Processing Bot, HR Onboarding Automation, PO Matching Bot</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="rec-card rec-medium">
+          <div class="rec-timeline">📆 Medium-Term — 6 to 12 Months</div>
+          <div class="rec-title">I. Launch GenAI + RPA Hybrid Service</div>
+          <div class="rec-body">"GenAI + RPA Hybrid Automation" — combine UiPath bots with GPT-4o/Claude/Gemini for cognitive tasks. Use cases: invoice extraction + LLM reasoning, email processing + sentiment routing, contract analysis + workflow trigger. Position as "cognitive automation" not just RPA.</div>
+        </div>
+        <div class="rec-card rec-medium">
+          <div class="rec-timeline">📆 Medium-Term — 6 to 12 Months</div>
+          <div class="rec-title">J. CoE-as-a-Service Retainer Model</div>
+          <div class="rec-body">Offer ongoing retainer where Qualesce runs a client's internal Automation Center of Excellence. Higher ACV, longer contracts, stickier relationships. Target: mid-market enterprises (₹500Cr–₹5,000Cr revenue) that can't afford a full internal team.</div>
+        </div>
+        <div class="rec-card rec-long">
+          <div class="rec-timeline">🗓️ Long-Term — 12 to 24 Months</div>
+          <div class="rec-title">K. Seek Strategic Funding or Partnership</div>
+          <div class="rec-body">Options: Seed funding (₹5–15 Cr) for product/platform development, or strategic partnership with a larger IT firm as automation delivery partner. Use capital for: proprietary accelerators, AI engineers, marketing investment, and international expansion to UAE/Singapore.</div>
+        </div>
+        <div class="rec-card rec-long">
+          <div class="rec-timeline">🗓️ Long-Term — 12 to 24 Months</div>
+          <div class="rec-title">L. QAIP — Qualesce Automation Intelligence Platform</div>
+          <div class="rec-body">Build a lightweight SaaS dashboard on top of ODEA showing clients their automation ROI, bot performance, and AI agent activity in real time. Client data + analytics = switching costs. Revenue model: SaaS license + services. Creates a product moat.</div>
+        </div>
+      </div>
+
+      <!-- Roadmap Timeline -->
+      <div style="margin-top:2rem;">
+        <div class="section-header">
+          <div class="section-icon">🗺️</div>
+          <div><div class="section-title">Technology Adoption Roadmap</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot">Q3</div>
+                <div class="tl-quarter">Q3 2026 — Now to Sep</div>
+                <div class="tl-items">
+                  <div class="tl-bullet">Publish 5 case studies on website</div>
+                  <div class="tl-bullet">Launch SEO + content program (2 articles/week)</div>
+                  <div class="tl-bullet">Rewrite ODEA page with Agentic AI + LLM stack</div>
+                  <div class="tl-bullet">Register on Clutch, G2, Gartner Peer Insights</div>
+                  <div class="tl-bullet">Activate LinkedIn (company + CEO daily posts)</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot">Q4</div>
+                <div class="tl-quarter">Q4 2026 — Oct to Dec</div>
+                <div class="tl-items">
+                  <div class="tl-bullet">Add Process Mining to ODEA (Celonis partner)</div>
+                  <div class="tl-bullet">Launch IDP/OCR service module</div>
+                  <div class="tl-bullet">Build 10 automation accelerators</div>
+                  <div class="tl-bullet">Launch GCC-focused sales outreach</div>
+                  <div class="tl-bullet">Pilot GenAI + UiPath hybrid service</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot">Q1</div>
+                <div class="tl-quarter">Q1 2027 — Jan to Mar</div>
+                <div class="tl-items">
+                  <div class="tl-bullet">Launch CoE-as-a-Service offering</div>
+                  <div class="tl-bullet">Add Power Automate capability</div>
+                  <div class="tl-bullet">Launch "India Automation Intelligence" content brand</div>
+                  <div class="tl-bullet">Pursue 3–5 new partner certifications</div>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot">Q2</div>
+                <div class="tl-quarter">Q2 2027 — Apr to Jun</div>
+                <div class="tl-items">
+                  <div class="tl-bullet">Evaluate funding or strategic partnership</div>
+                  <div class="tl-bullet">Launch SME automation package (₹8–15 lakh, 5 bots, 60 days)</div>
+                  <div class="tl-bullet">LATAM / Middle East expansion scoping</div>
+                  <div class="tl-bullet">QAIP platform development kickoff</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: TRENDS
+  ════════════════════════════════════ -->
+  <div id="tab-trends" class="tab-content">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">📈</div>
+        <div>
+          <div class="section-title">Top Market Trends 2026</div>
+          <div class="section-desc">Strategic signals Qualesce must act on</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="trend-item">
+            <div class="trend-num">1</div>
+            <div class="trend-content">
+              <div class="trend-title">Agentic AI Goes Mainstream in India</div>
+              <div class="trend-desc">90%+ of Indian enterprises plan AI agent deployment in 12 months. 40% already using agentic AI. IDC projects $10.4B AI tech spending by 2028.</div>
+              <div class="trend-impact impact-high">● CRITICAL OPPORTUNITY — Lead with Agentic AI in all messaging NOW</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">2</div>
+            <div class="trend-content">
+              <div class="trend-title">On-Premises AI for Regulated Industries</div>
+              <div class="trend-desc">UiPath Automation Suite now supports self-hosted LLMs (OpenAI, Claude, Gemini, OSS). BFSI, pharma, and govt sectors need AI without data leaving their data centers.</div>
+              <div class="trend-impact impact-opp">● Build "Secure AI Automation" service for banking, pharma, govt</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">3</div>
+            <div class="trend-content">
+              <div class="trend-title">Microsoft + Big 4 IT Agentic Push</div>
+              <div class="trend-desc">200,000+ Copilot licenses across TCS, Infosys, Wipro, Cognizant. Power Automate 2026 adds MCP server + Copilot Studio agents. Microsoft's $17.5B India investment drives implementation demand.</div>
+              <div class="trend-impact impact-high">● RISK + OPPORTUNITY — Consider Power Platform partnership</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">4</div>
+            <div class="trend-content">
+              <div class="trend-title">GCC Automation Wave</div>
+              <div class="trend-desc">India's 1,700+ Global Capability Centers are under pressure to automate. They have budgets, multi-year contracts, and need local Bangalore-based partners.</div>
+              <div class="trend-impact impact-opp">● Direct revenue opportunity — LinkedIn outreach to GCC automation heads</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">5</div>
+            <div class="trend-content">
+              <div class="trend-title">Process Mining as Automation Gateway</div>
+              <div class="trend-desc">Process mining is becoming the discovery layer before automation. UiPath, Celonis, Power Automate all include it. Creates a paid entry point (₹5–15 lakh) that upsells to full ODEA.</div>
+              <div class="trend-impact impact-opp">● Add to ODEA in Q4 2026 via Celonis or UiPath Mining</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="trend-item">
+            <div class="trend-num">6</div>
+            <div class="trend-content">
+              <div class="trend-title">IDP + Agentic AI Convergence</div>
+              <div class="trend-desc">Intelligent Document Processing merging with agentic AI — documents extracted, reasoned about, and acted upon autonomously. Massive demand in BFSI, logistics, manufacturing.</div>
+              <div class="trend-impact impact-opp">● Add IDP to ODEA using AWS Textract or Azure Form Recognizer</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">7</div>
+            <div class="trend-content">
+              <div class="trend-title">Open-Source Agents Commoditizing Development</div>
+              <div class="trend-desc">LangChain, CrewAI, AutoGen, LangGraph are free and widely adopted. Basic agent development is commoditizing. Value moves to enterprise-grade deployment, governance, and monitoring.</div>
+              <div class="trend-impact impact-high">● THREAT — Position value-add as managed production AI agents, not just building</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">8</div>
+            <div class="trend-content">
+              <div class="trend-title">MCP (Model Context Protocol) Integration</div>
+              <div class="trend-desc">Anthropic's MCP becoming standard for AI agents to interact with enterprise tools. Power Automate added MCP server in 2026 Wave 1. Few India firms have claimed MCP capability.</div>
+              <div class="trend-impact impact-opp">● First-mover advantage — develop MCP-based automation accelerators now</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">9</div>
+            <div class="trend-content">
+              <div class="trend-title">Computer Use AI Agents</div>
+              <div class="trend-desc">Automation Anywhere's PRE includes Enterprise UI Agents — adaptive "computer use" AI. Anthropic offers Computer Use API. Represents the next evolution beyond traditional RPA screen automation.</div>
+              <div class="trend-impact impact-med">● Watch — Pilot in 2026 to build expertise before it becomes standard</div>
+            </div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-num">10</div>
+            <div class="trend-content">
+              <div class="trend-title">SME Automation Democratization</div>
+              <div class="trend-desc">India's ₹100–500Cr SME sector beginning to invest in automation. Tier 1 firms can't serve them cost-effectively. UiPath and AA have SME pricing tiers. Underserved market.</div>
+              <div class="trend-impact impact-opp">● Launch fixed-price SME automation package: ₹8–15 lakh, 5 bots, 60 days</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TAB: TECH MATRIX
+  ════════════════════════════════════ -->
+  <div id="tab-tech" class="tab-content">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">🔧</div>
+        <div>
+          <div class="section-title">Technology Stack Comparison Matrix</div>
+          <div class="section-desc">Qualesce vs. key competitors · ✅ Confirmed · ❓ Unknown · ✗ Not applicable</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th style="color:var(--accent);">★ Qualesce</th>
+              <th>UiPath</th>
+              <th>Auto. Anywhere</th>
+              <th>Power Automate</th>
+              <th>Infosys</th>
+              <th>Tech Mahindra</th>
+              <th>Genpact</th>
+              <th>AutomationEdge</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="tech-row-label">UiPath RPA</td><td class="tech-cell qualesce-col"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td></tr>
+            <tr><td class="tech-row-label">Automation Anywhere</td><td class="tech-cell qualesce-col"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td></tr>
+            <tr><td class="tech-row-label">Power Automate</td><td class="tech-cell qualesce-col"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td></tr>
+            <tr><td class="tech-row-label">Worksoft Test Auto</td><td class="tech-cell qualesce-col"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td></tr>
+            <tr><td class="tech-row-label">Agentic AI</td><td class="tech-cell qualesce-col"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">OpenAI / GPT</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">Claude AI (Anthropic)</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td></tr>
+            <tr><td class="tech-row-label">Google Gemini</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td></tr>
+            <tr><td class="tech-row-label">LangChain / CrewAI</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td></tr>
+            <tr><td class="tech-row-label">Process Mining</td><td class="tech-cell qualesce-col"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">IDP / OCR</td><td class="tech-cell qualesce-col"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">iPaaS Integration</td><td class="tech-cell qualesce-col"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">SAP Integration</td><td class="tech-cell qualesce-col"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">Azure Cloud</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td></tr>
+            <tr><td class="tech-row-label">MCP Integration</td><td class="tech-cell qualesce-col"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-no">✗</span></td></tr>
+            <tr><td class="tech-row-label">Vector Databases</td><td class="tech-cell qualesce-col"><span class="tc-unk">❓</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-no">✗</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-yes">✅</span></td><td class="tech-cell"><span class="tc-unk">❓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:1rem;font-size:0.78rem;color:var(--muted);display:flex;gap:1.5rem;">
+        <span><span class="tc-yes">✅</span> Confirmed</span>
+        <span><span class="tc-unk">❓</span> Unknown / Not disclosed</span>
+        <span><span class="tc-no">✗</span> Not applicable / Not offered</span>
+        <span style="color:var(--accent);">★ Qualesce column highlighted in purple</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <div style="max-width:1600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <strong style="color:#fff;">Qualesce CI Dashboard</strong> &nbsp;·&nbsp;
+      Competitive Intelligence Report &nbsp;·&nbsp; May 26, 2026
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <div class="pulse-dot"></div>
+      <span>Auto-refresh active · Daily at 8:00 AM IST</span>
+    </div>
+    <div>Routine ID: <code style="color:var(--accent);">trig_01W7S9emNRwShQdgHq43ftG4</code> &nbsp;·&nbsp;
+      <a href="https://claude.ai/code/routines/trig_01W7S9emNRwShQdgHq43ftG4">View Live Runs</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(name) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── SCORE BAR ANIMATION ──
+window.addEventListener('load', () => {
+  document.querySelectorAll('.score-bar,.mini-bar-fill').forEach(bar => {
+    const w = bar.style.width; bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = w; }, 200);
+  });
+  updateProgress();
+});
+
+// ── TODO STATE ──
+const todoState = {
+  A:{title:'Publish 5 Case Studies',priority:'P0',due:'Jun 15, 2026',owner:'Marketing',phase:'IMMEDIATE',status:'ns',desc:'Anonymize 5 client wins · Challenge → Solution → ROI format'},
+  B:{title:'Claim the Agentic AI Story',priority:'P0',due:'Jun 15, 2026',owner:'Product + Web',phase:'IMMEDIATE',status:'ns',desc:'Update all pages with LLM stack · OpenAI/Claude/Gemini'},
+  C:{title:'SEO + Blog Foundation',priority:'P0',due:'Jul 1, 2026',owner:'Marketing',phase:'IMMEDIATE',status:'ns',desc:'2 articles/week · Technical SEO · Target key automation keywords'},
+  D:{title:'LinkedIn Activation',priority:'P0',due:'Jun 15, 2026',owner:'CEO + Marketing',phase:'IMMEDIATE',status:'ns',desc:'5 posts/week · CEO daily · Register on Clutch, G2, Gartner'},
+  E:{title:'Add Process Mining to ODEA',priority:'P1',due:'Sep 1, 2026',owner:'Product + Biz Dev',phase:'SHORT-TERM',status:'ns',desc:'Partner with Celonis or UiPath Process Mining · Paid discovery entry'},
+  F:{title:'Add IDP / OCR Module',priority:'P1',due:'Sep 1, 2026',owner:'Engineering',phase:'SHORT-TERM',status:'ns',desc:'AWS Textract / Azure Form Recognizer · BFSI + Logistics + Manufacturing'},
+  G:{title:'GCC Sales Motion',priority:'P1',due:'Sep 15, 2026',owner:'Sales',phase:'SHORT-TERM',status:'ns',desc:'LinkedIn outreach to 1,700+ GCC automation heads in Bangalore'},
+  H:{title:'Build 10 Automation Accelerators',priority:'P1',due:'Oct 1, 2026',owner:'Engineering',phase:'SHORT-TERM',status:'ns',desc:'Pre-built templates · Invoice Bot, HR Onboarding, PO Matching'},
+  I:{title:'Launch GenAI + RPA Hybrid Service',priority:'P2',due:'Dec 1, 2026',owner:'Product + Eng',phase:'MEDIUM-TERM',status:'ns',desc:'Combine UiPath bots with GPT-4o/Claude/Gemini for cognitive tasks'},
+  J:{title:'CoE-as-a-Service Retainer',priority:'P2',due:'Dec 31, 2026',owner:'Sales + Delivery',phase:'MEDIUM-TERM',status:'ns',desc:'Run client Automation CoE on retainer · Higher ACV · Sticky relationships'},
+  K:{title:'Seek Strategic Funding or Partnership',priority:'P3',due:'Jun 30, 2027',owner:'CEO + Finance',phase:'LONG-TERM',status:'ns',desc:'₹5–15 Cr seed or strategic IT firm partnership'},
+  L:{title:'QAIP — Automation Intelligence Platform',priority:'P3',due:'Jun 30, 2027',owner:'Engineering',phase:'LONG-TERM',status:'ns',desc:'SaaS dashboard on ODEA · Real-time ROI + bot + agent metrics'}
+};
+
+function onCheck(el, id) {
+  todoState[id].status = el.checked ? 'done' : 'ns';
+  const sel = document.querySelector('#row-'+id+' .status-select');
+  if (sel) sel.value = el.checked ? 'done' : 'ns';
+  updateProgress();
+}
+
+function onStatus(el, id) {
+  todoState[id].status = el.value;
+  const cb = document.querySelector('#row-'+id+' input[type=checkbox]');
+  if (cb) cb.checked = (el.value === 'done');
+  const row = document.getElementById('row-'+id);
+  row.style.background = el.value === 'done' ? 'rgba(16,185,129,0.05)' :
+                          el.value === 'ip'   ? 'rgba(245,158,11,0.05)' :
+                          el.value === 'blocked' ? 'rgba(239,68,68,0.05)' : '';
+  updateProgress();
+}
+
+function updateProgress() {
+  const items = Object.values(todoState);
+  const done  = items.filter(i => i.status === 'done').length;
+  const inprog= items.filter(i => i.status === 'ip').length;
+  const ns    = items.filter(i => i.status === 'ns' || i.status === 'blocked').length;
+  const pct   = Math.round((done / items.length) * 100);
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statProg').textContent = inprog;
+  document.getElementById('statNS').textContent   = ns;
+  document.getElementById('ringPct').textContent  = pct + '%';
+  const circ = 175.9;
+  const ring = document.getElementById('progressRing');
+  if (ring) ring.style.strokeDashoffset = circ - (circ * pct / 100);
+  document.getElementById('modalDate').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+}
+
+// ── BUILD EMAIL HTML ──
+function buildEmailHTML() {
+  const date = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const items = Object.entries(todoState);
+  const done  = items.filter(([,v])=>v.status==='done').length;
+  const pct   = Math.round(done/items.length*100);
+  const phaseColors = {'IMMEDIATE':'#ef4444','SHORT-TERM':'#f59e0b','MEDIUM-TERM':'#6366f1','LONG-TERM':'#10b981'};
+  const phaseLabels = {'IMMEDIATE':'⚡ IMMEDIATE — 0 to 90 Days','SHORT-TERM':'📅 SHORT-TERM — 90 Days to 6 Months','MEDIUM-TERM':'📆 MEDIUM-TERM — 6 to 12 Months','LONG-TERM':'🗓️ LONG-TERM — 12 to 24 Months'};
+  const statusLabel = {ns:'☐ Not Started',ip:'⏳ In Progress',done:'✅ Done',blocked:'🚫 Blocked'};
+  const priorityColors = {P0:'#ef4444',P1:'#f59e0b',P2:'#6366f1',P3:'#10b981'};
+
+  let rows = ''; let lastPhase = '';
+  items.forEach(([id, t]) => {
+    if (t.phase !== lastPhase) {
+      lastPhase = t.phase;
+      const c = phaseColors[t.phase];
+      rows += `<tr><td colspan="6" style="padding:10px 14px;background:${c}18;color:${c};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;border-top:2px solid ${c}40;">${phaseLabels[t.phase]}</td></tr>`;
+      rows += `<tr style="background:#f8fafc;"><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;text-align:left;width:28px;">#</th><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;text-align:left;">ACTION</th><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;width:55px;">PRI</th><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;width:85px;">DUE DATE</th><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;width:90px;">OWNER</th><th style="padding:8px 12px;font-size:10px;color:#64748b;font-weight:600;width:110px;">STATUS</th></tr>`;
+    }
+    const pc = priorityColors[t.priority]||'#64748b';
+    const bg = t.status==='done'?'#f0fdf4':t.status==='ip'?'#fffbeb':t.status==='blocked'?'#fef2f2':'#ffffff';
+    rows += `<tr style="border-bottom:1px solid #e2e8f0;background:${bg};">
+      <td style="padding:11px 12px;font-size:12px;color:#64748b;font-weight:700;">${id}</td>
+      <td style="padding:11px 12px;"><div style="font-weight:600;font-size:13px;color:#0f172a;">${t.title}</div><div style="font-size:11px;color:#64748b;margin-top:2px;">${t.desc}</div></td>
+      <td style="padding:11px 12px;"><span style="background:${pc}18;color:${pc};padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;">${t.priority}</span></td>
+      <td style="padding:11px 12px;font-size:11px;color:#64748b;">${t.due}</td>
+      <td style="padding:11px 12px;font-size:11px;color:#0ea5e9;">${t.owner}</td>
+      <td style="padding:11px 12px;font-size:11px;color:#374151;white-space:nowrap;">${statusLabel[t.status]||'☐ Not Started'}</td>
+    </tr>`;
+  });
+
+  return `<div style="font-family:'Segoe UI',Arial,sans-serif;max-width:740px;">
+  <div style="background:linear-gradient(135deg,#0f172a,#1a1040);padding:28px 36px;border-radius:8px 8px 0 0;">
+    <div style="font-size:10px;color:#6366f1;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;">QUALESCE INDIA PVT LTD</div>
+    <div style="font-size:24px;font-weight:800;color:#fff;margin-bottom:3px;">Strategy To-Do List</div>
+    <div style="font-size:12px;color:#94a3b8;">Competitive Intelligence Dashboard · ${date}</div>
+  </div>
+  <div style="background:#fff;padding:24px 36px;">
+    <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:140px;background:#f8fafc;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:#0f172a;">12</div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Total Actions</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#f0fdf4;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:#10b981;">${done}</div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Completed</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:#fef2f2;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:#ef4444;">${items.filter(([,v])=>v.status==='ns').length}</div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Not Started</div>
+      </div>
+      <div style="flex:1;min-width:140px;background:linear-gradient(135deg,#ede9fe,#e0f2fe);border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:#6366f1;">${pct}%</div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px;">Complete</div>
+      </div>
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">${rows}</table>
+    <div style="margin-top:20px;background:#f8fafc;border-radius:8px;padding:16px;font-size:11px;color:#64748b;line-height:1.7;">
+      <strong style="color:#0f172a;">📊 About This Report</strong><br>
+      Generated by the Qualesce CI Agent · Auto-refreshes daily at 8:00 AM IST<br>
+      Dashboard: <a href="file:///C:/Users/SivinMS/QualesceCI/qualesce_ci_dashboard.html" style="color:#6366f1;">Open CI Dashboard</a> &nbsp;|&nbsp;
+      Live runs: <a href="https://claude.ai/code/routines/trig_01W7S9emNRwShQdgHq43ftG4" style="color:#6366f1;">claude.ai/code/routines</a>
+    </div>
+  </div>
+  <div style="background:#0f172a;padding:14px 36px;border-radius:0 0 8px 8px;font-size:10px;color:#475569;text-align:center;">
+    Qualesce India Pvt Ltd · Indiranagar, Bengaluru · qualesce.com
+  </div></div>`;
+}
+
+// ── BUILD EMAIL PLAIN TEXT (for mailto body) ──
+function buildEmailText() {
+  const date = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const statusLabel = {ns:'Not Started',ip:'In Progress',done:'Done',blocked:'Blocked'};
+  let body = `QUALESCE CI — STRATEGY TO-DO LIST\n${date}\n${'='.repeat(50)}\n\n`;
+  let lastPhase = '';
+  Object.entries(todoState).forEach(([id, t]) => {
+    if (t.phase !== lastPhase) {
+      lastPhase = t.phase;
+      body += `\n${'─'.repeat(40)}\n${t.phase}\n${'─'.repeat(40)}\n`;
+    }
+    const st = statusLabel[t.status] || 'Not Started';
+    const check = t.status === 'done' ? '[✓]' : '[ ]';
+    body += `${check} ${id}. ${t.title}\n    Priority: ${t.priority} | Due: ${t.due} | Owner: ${t.owner}\n    Status: ${st}\n    ${t.desc}\n\n`;
+  });
+  body += `${'='.repeat(50)}\nDashboard: file:///C:/Users/SivinMS/QualesceCI/qualesce_ci_dashboard.html\nCI Runs: https://claude.ai/code/routines/trig_01W7S9emNRwShQdgHq43ftG4`;
+  return body;
+}
+
+// ── SEND EMAIL via mailto ──
+function sendEmail() {
+  const date = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const subject = encodeURIComponent(`[Qualesce CI] Strategy To-Do List · ${date}`);
+  const body    = encodeURIComponent(buildEmailText());
+  window.location.href = `mailto:sivin.ms@qualesce.com?subject=${subject}&body=${body}`;
+  showToast('Opening Outlook with the to-do list…');
+}
+
+// ── PREVIEW EMAIL ──
+function previewEmail() {
+  document.getElementById('emailPreviewBody').innerHTML = buildEmailHTML();
+  document.getElementById('modalDate').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('emailModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('emailModal').classList.remove('open');
+}
+
+// ── COPY TO CLIPBOARD ──
+function copyTodoText() {
+  const text = buildEmailText();
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('To-do list copied to clipboard!');
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('To-do list copied to clipboard!');
+  });
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Close modal on overlay click
+document.getElementById('emailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
